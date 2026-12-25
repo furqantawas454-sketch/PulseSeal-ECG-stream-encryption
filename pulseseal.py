@@ -16,7 +16,7 @@ class Stream: pass
 def block_sizes(x, n, B, kind=0): nb = len(x) // n; o = np.zeros(nb, 'i4'); x = np.ascontiguousarray(x[:nb * n], 'i2'); L.sizes(ptr(x), G(nb), I(n), I(B), I(kind), ptr(o)); return o
 def pack(x, n, B, fs, f=F, mode=1, review=REVIEW, fixed=None):
     """codec for a whole recording. mode 0: size chosen once, 1: reviewed every hour, 2: reviewed, may only grow. fixed: one given size from the start"""
-    d = n / fs; per = lambda t: max(1, round(t / d)); nb = len(x) // n; x = np.ascontiguousarray(x[:nb * n], 'i2'); mx = 6 * nb + 20 * per(TAIL); W = int(LIST[-1]); s = Stream()
+    d = n / fs; per = lambda t: max(1, round(t / d)); nb = len(x) // n; assert nb <= 2**24, 'start a new session'; x = np.ascontiguousarray(x[:nb * n], 'i2'); mx = 6 * nb + 20 * per(TAIL); W = int(LIST[-1]); s = Stream()
     pay = np.empty((mx, W), 'u1'); ru = np.zeros(mx, 'i4'); s.shift = np.zeros(nb, 'u1'); done = np.zeros(nb, 'i8'); bl = np.zeros(mx, 'i4'); R0 = fixed or next(v for v in SIZES if v >= 2 + -(-n * B // 8))
     u = L.encode(ptr(x), G(nb), I(n), I(B), I(W), I(R0), I(2**31 - 1 if fixed else per(CAL)), I(per(review)), I(mode), C.c_double(f), ptr(LIST), I(len(LIST)), I(B - KEEP), I(per(TAIL)), ptr(pay), ptr(ru), ptr(s.shift), ptr(done), ptr(bl), G(mx)); assert u > 0, u
     s.pay, s.size, s.wait, s.backlog, s.n, s.B, s.nb = pay[:u], ru[:u], done - np.arange(nb), bl[:u], n, B, nb; return s

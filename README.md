@@ -1,4 +1,4 @@
-# PulseSeal: ECG streams whose packet sizes tell nothing about the heart
+# PulseSeal: encrypted ECG streams with constant packet sizes
 
 Code for the paper *Encrypted but Still Beating: Hiding the Heart Rhythm Revealed by ECG Packet Sizes* (Furqan Ahmad).
 
