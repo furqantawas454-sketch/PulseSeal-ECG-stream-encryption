@@ -1,0 +1,5 @@
+data/
+raw/
+codec.so
+__pycache__/
+paper/
